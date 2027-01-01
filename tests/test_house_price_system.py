@@ -14,7 +14,7 @@ import pandas as pd
 from fastapi.testclient import TestClient
 from sklearn.linear_model import LinearRegression
 
-from src.api import app
+from main import app as fastapi_app
 from src.eda import run_eda
 from src.evaluate import evaluate_model, extract_coefficients
 from src.market_config import PIN_TIERS, VALID_STATES
@@ -334,7 +334,7 @@ class TestHousePricePredictionSystem(unittest.TestCase):
         self.assertNotEqual(partial_args.returncode, 0)
 
     def test_frontend_api_and_static_assets(self) -> None:
-        client = TestClient(app)
+        client = TestClient(fastapi_app)
 
         home_res = client.get("/")
         self.assertEqual(home_res.status_code, 200)
@@ -445,11 +445,9 @@ class TestHousePricePredictionSystem(unittest.TestCase):
                 self.assertEqual(err_res.status_code, 400)
 
     def test_root_entrypoint_and_in_memory_fallback(self) -> None:
-        from main import app as root_app
         from src import api as api_module
 
-        self.assertIs(root_app, app)
-        root_client = TestClient(root_app)
+        root_client = TestClient(fastapi_app)
         self.assertEqual(root_client.get("/api/health").status_code, 200)
 
         with patch.object(api_module, "DEFAULT_MODEL_PATH", PROJECT_ROOT / "models" / "missing.joblib"):

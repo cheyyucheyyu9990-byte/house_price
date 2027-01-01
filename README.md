@@ -33,7 +33,7 @@ ai_activity/
 │   ├── market_config.py              # 36 States/UTs, PIN tiers & INR pricing formulas
 │   ├── build_pincode_dataset.py      # Builds data/india_pincodes.csv from GeoNames IN.txt
 │   ├── pincode_resolver.py           # Full 19,238-PIN lookup, search & prefix fallback
-│   ├── api.py                        # FastAPI server (/api/pincodes/search, /api/predict)
+│   ├── api.py                        # FastAPI APIRouter & endpoints (/api/pincodes/search, /api/predict)
 │   ├── generate_dataset.py           # Generates data/houses.csv across all PIN codes
 │   ├── eda.py                        # Exploratory data analysis
 │   ├── preprocessing.py              # Feature split & ColumnTransformer
@@ -45,6 +45,7 @@ ai_activity/
 ├── tests/
 │   ├── __init__.py
 │   └── test_house_price_system.py    # Automated test suite
+├── main.py                         # Root FastAPI entrypoint (Vercel & Uvicorn)
 ├── requirements.txt
 └── README.md
 ```
@@ -53,11 +54,11 @@ ai_activity/
 
 ### 1. Start the Backend Server
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn src.api:app --host 127.0.0.1 --port 8001
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
 ### 2. Open the Frontend in Your Browser
-Open http://127.0.0.1:8001 in your browser.
+Open http://127.0.0.1:8000 in your browser.
 
 ---
 

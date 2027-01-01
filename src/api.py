@@ -5,8 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException
-from fastapi.staticfiles import StaticFiles
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from sklearn.pipeline import Pipeline
 
@@ -262,14 +261,10 @@ def get_dashboard_data() -> dict[str, Any]:
     }
 
 
-app = FastAPI(
-    title="Indian Home Sale Price Prediction API (PIN Code + INR)",
-    description="REST API for predicting Indian house prices by 6-digit PIN code and state in INR.",
-    version="3.0.0",
-)
+router = APIRouter()
 
 
-@app.get("/api/health")
+@router.get("/api/health")
 def health_check() -> dict[str, Any]:
     """Verify the saved model artifact is available and loaded."""
     try:
@@ -289,7 +284,7 @@ def health_check() -> dict[str, Any]:
     }
 
 
-@app.get("/api/pincodes/search")
+@router.get("/api/pincodes/search")
 def search_india_pincodes(q: str = "", limit: int = 12) -> dict[str, Any]:
     """Search across all Indian PIN codes by PIN prefix, locality, district, or state."""
     safe_limit = max(1, min(limit, 30))
@@ -299,7 +294,7 @@ def search_india_pincodes(q: str = "", limit: int = 12) -> dict[str, Any]:
     }
 
 
-@app.get("/api/pincode/{pincode}")
+@router.get("/api/pincode/{pincode}")
 def lookup_pincode(pincode: str) -> dict[str, Any]:
     """Resolve an Indian 6-digit PIN code to its State/UT, locality, and pricing tier."""
     try:
@@ -323,7 +318,7 @@ def lookup_pincode(pincode: str) -> dict[str, Any]:
     }
 
 
-@app.get("/api/dashboard-data")
+@router.get("/api/dashboard-data")
 def dashboard_data() -> dict[str, Any]:
     """Return cached model evaluation metrics, coefficients, and Indian market summary."""
     try:
@@ -332,7 +327,7 @@ def dashboard_data() -> dict[str, Any]:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
-@app.post("/api/predict", response_model=PredictResponse)
+@router.post("/api/predict", response_model=PredictResponse)
 def predict(payload: PredictRequest) -> PredictResponse:
     """Validate house features + PIN code and predict INR price across India."""
     try:
@@ -463,8 +458,3 @@ def predict(payload: PredictRequest) -> PredictResponse:
         pincode_comparisons=pincode_comparisons,
         state_comparisons=state_comparisons,
     )
-
-
-if not FRONTEND_DIR.exists():
-    FRONTEND_DIR.mkdir(parents=True, exist_ok=True)
-app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
