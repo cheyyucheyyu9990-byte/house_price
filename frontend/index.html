@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indian Home Sale Price Prediction Dashboard (PIN Code + INR)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Splash Loading Screen (dismissed by app.js once initial API data resolves) -->
+  <div
+    id="loading-screen"
+    class="loading-screen"
+    role="status"
+    aria-live="polite"
+    aria-label="Loading Indian Home Sale Price Prediction Dashboard"
+  >
+    <div class="loading-card">
+      <div class="loading-logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
+          <path
+            d="M8 22L24 9L40 22V39C40 40.1046 39.1046 41 38 41H10C8.89543 41 8 40.1046 8 39V22Z"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M17 32V25M24 32V20M31 32V23"
+            stroke="currentColor"
+            stroke-width="2.75"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+      <h2 class="loading-title">India Home Price AI (₹)</h2>
+      <p id="loading-status" class="loading-status">
+        Loading Indian PIN-code &amp; state real estate model...
+      </p>
+      <div class="loading-progress-track" aria-hidden="true">
+        <div id="loading-progress-bar" class="loading-progress-bar"></div>
+      </div>
+      <div class="loading-steps" aria-hidden="true">
+        <span class="loading-dot"></span>
+        <span>Initializing All-India PIN Prefix &amp; State Pipeline</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">₹</div>
+        <div>
+          <h1>Indian Home Sale Price Prediction Dashboard</h1>
+          <p class="subtitle">
+            All-India 6-Digit PIN Codes &bull; 36 States &amp; UTs &bull; INR (₹)
+          </p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="model-status-pill" class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="model-status-text">Initializing...</span>
+        </span>
+        <button
+          id="reload-dashboard-btn"
+          type="button"
+          class="btn-secondary"
+          title="Reload model and re-initialize dashboard"
+        >
+          Refresh Model
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Compact Interactive Workspace -->
+    <main class="dashboard-grid">
+      <!-- Left Column: Property Details Form & Interactive Controls -->
+      <section class="panel controls-panel" aria-labelledby="controls-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="controls-heading">Property Estimator (PIN + INR)</h2>
+            <p class="panel-subtitle">
+              Enter any 6-digit Indian PIN code to auto-detect State, Locality Tier, and INR estimate.
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick PIN Presets -->
+        <div class="preset-bar" aria-label="Sample Indian PIN Presets">
+          <span class="preset-label">PIN Presets:</span>
+          <button
+            type="button"
+            class="preset-chip"
+            data-pincode="400001"
+            data-area="2000"
+            data-bedrooms="3"
+            data-bathrooms="2"
+          >
+            400001 Mumbai (Urban)
+          </button>
+          <button
+            type="button"
+            class="preset-chip"
+            data-pincode="560038"
+            data-area="1800"
+            data-bedrooms="3"
+            data-bathrooms="2"
+          >
+            560038 Bengaluru (Urban)
+          </button>
+          <button
+            type="button"
+            class="preset-chip"
+            data-pincode="577201"
+            data-area="1600"
+            data-bedrooms="3"
+            data-bathrooms="2"
+          >
+            577201 Shivamogga (Semi-Urban)
+          </button>
+          <button
+            type="button"
+            class="preset-chip"
+            data-pincode="577204"
+            data-area="1200"
+            data-bedrooms="2"
+            data-bathrooms="1"
+          >
+            577204 Navile (Rural)
+          </button>
+        </div>
+
+        <form id="prediction-form" class="estimator-form" novalidate>
+          <!-- Search All-India PIN Directory -->
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="pin-search-input">Search City, Locality, District, or PIN</label>
+              <span id="directory-count-badge" class="tier-badge">19,238 PINs</span>
+            </div>
+            <div class="search-wrap">
+              <input
+                id="pin-search-input"
+                type="search"
+                placeholder="Type place, district, or PIN (e.g. Bandra, Koramangala, Patna)..."
+                class="text-input search-input"
+                autocomplete="off"
+              />
+              <div id="pin-search-results" class="search-results" role="listbox" hidden></div>
+            </div>
+          </div>
+
+          <!-- 6-Digit PIN Code -->
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="pincode-input">Indian PIN Code (6 digits)</label>
+              <div class="badge-group">
+                <span id="pin-location-badge" class="tier-badge">Urban</span>
+                <span id="pin-tier-badge" class="tier-badge">Prime Metro Core</span>
+              </div>
+            </div>
+            <div class="pincode-input-row">
+              <input
+                id="pincode-input"
+                name="pincode"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                value="400001"
+                placeholder="e.g. 400001, 560038, 110001"
+                class="text-input"
+                required
+              />
+              <button id="lookup-pin-btn" type="button" class="btn-secondary">
+                Lookup PIN
+              </button>
+            </div>
+            <div id="pincode-info-banner" class="pincode-banner">
+              <strong id="pincode-region-text">Mumbai &bull; Fort / Colaba</strong>
+              <span id="pincode-meta-text">Zone 4 (West-Central) &bull; Auto-detected Maharashtra</span>
+            </div>
+          </div>
+
+          <!-- Indian State / UT -->
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="state-input">State / Union Territory</label>
+              <span id="state-tier-badge" class="tier-badge">Tier 1 Market</span>
+            </div>
+            <select id="state-input" name="state" class="select-input" aria-label="Indian State or Union Territory">
+              <option value="Maharashtra" selected>Maharashtra (Tier 1)</option>
+            </select>
+          </div>
+
+          <!-- Area -->
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="area-input">Living Area (sq ft)</label>
+              <div class="number-input-wrap">
+                <input
+                  id="area-input"
+                  name="area"
+                  type="number"
+                  min="300"
+                  max="10000"
+                  step="10"
+                  value="2000"
+                  required
+                />
+                <span class="unit-tag">sq ft</span>
+              </div>
+            </div>
+            <input
+              id="area-slider"
+              type="range"
+              min="500"
+              max="4500"
+              step="25"
+              value="2000"
+              aria-label="Living area slider"
+            />
+            <div class="range-scale">
+              <span>500 sq ft</span>
+              <span>2,500 sq ft</span>
+              <span>4,500 sq ft</span>
+            </div>
+          </div>
+
+          <!-- Bedrooms & Bathrooms -->
+          <div class="dual-fields">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="bedrooms-input">Bedrooms</label>
+                <input
+                  id="bedrooms-input"
+                  name="bedrooms"
+                  type="number"
+                  min="1"
+                  max="10"
+                  step="1"
+                  value="3"
+                  class="compact-number"
+                  required
+                />
+              </div>
+              <input
+                id="bedrooms-slider"
+                type="range"
+                min="1"
+                max="6"
+                step="1"
+                value="3"
+                aria-label="Number of bedrooms slider"
+              />
+              <div class="range-scale">
+                <span>1</span>
+                <span>3</span>
+                <span>6</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="bathrooms-input">Bathrooms</label>
+                <input
+                  id="bathrooms-input"
+                  name="bathrooms"
+                  type="number"
+                  min="1"
+                  max="10"
+                  step="1"
+                  value="2"
+                  class="compact-number"
+                  required
+                />
+              </div>
+              <input
+                id="bathrooms-slider"
+                type="range"
+                min="1"
+                max="6"
+                step="1"
+                value="2"
+                aria-label="Number of bathrooms slider"
+              />
+              <div class="range-scale">
+                <span>1</span>
+                <span>3</span>
+                <span>6</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="input-error" class="inline-error" role="alert" hidden></div>
+
+          <button id="predict-btn" type="submit" class="btn-primary">
+            Predict Selling Price (₹)
+          </button>
+        </form>
+      </section>
+
+      <!-- Right Column: Live Valuation & Itemized Cost Breakdown -->
+      <div class="results-column">
+        <!-- Hero Prediction Card -->
+        <section class="panel prediction-hero" aria-live="polite">
+          <div class="hero-top-row">
+            <span class="hero-eyebrow">Estimated Selling Price (INR)</span>
+            <span id="prediction-loading" class="mini-loader" hidden>
+              <span class="mini-spinner" aria-hidden="true"></span>
+              Updating...
+            </span>
+          </div>
+
+          <div class="hero-price-row">
+            <div id="estimated-price" class="hero-price">₹--</div>
+            <div class="hero-badges">
+              <span id="estimated-price-compact" class="metric-pill">₹--</span>
+              <span id="price-per-sqft" class="metric-pill">₹-- / sq ft</span>
+            </div>
+          </div>
+
+          <p id="selected-summary" class="hero-summary">
+            2,000 sq ft &bull; 3 Bed &bull; 2 Bath &bull; Urban &bull; PIN 400001 (Maharashtra)
+          </p>
+        </section>
+
+        <!-- Itemized Cost Breakdown Card -->
+        <section id="cost-breakdown-section" class="panel cost-breakdown-panel" aria-live="polite">
+          <div class="cost-breakdown-header">
+            <div>
+              <h2>Itemized Cost Breakdown (INR)</h2>
+              <p id="cost-breakdown-subtitle" class="panel-subtitle">
+                How area, rooms, state, and PIN tier build your valuation.
+              </p>
+            </div>
+            <span id="cost-breakdown-badge" class="tier-badge">7 Factors</span>
+          </div>
+          <div id="cost-breakdown-list" class="cost-breakdown-list">
+            <p class="empty-placeholder">Cost breakdown will appear once predicted.</p>
+          </div>
+          <div class="cost-total-row">
+            <span>Total Estimated Price</span>
+            <strong id="cost-breakdown-total">₹--</strong>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
