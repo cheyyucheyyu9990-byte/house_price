@@ -18,6 +18,7 @@ try:
         VALID_LOCATIONS,
         VALID_STATES,
     )
+    from src.model import train_pipeline
     from src.persistence import DEFAULT_MODEL_PATH, load_pipeline
     from src.pincode_resolver import (
         get_featured_pincodes,
@@ -40,6 +41,7 @@ except ImportError:
         VALID_LOCATIONS,
         VALID_STATES,
     )
+    from model import train_pipeline
     from persistence import DEFAULT_MODEL_PATH, load_pipeline
     from pincode_resolver import (
         get_featured_pincodes,
@@ -142,8 +144,11 @@ class PredictResponse(BaseModel):
 
 @lru_cache(maxsize=1)
 def get_pipeline() -> Pipeline:
-    """Load and cache the serialized Scikit-learn pipeline."""
-    return load_pipeline(DEFAULT_MODEL_PATH)
+    """Load the serialized Scikit-learn pipeline, or train in memory if absent."""
+    if DEFAULT_MODEL_PATH.exists():
+        return load_pipeline(DEFAULT_MODEL_PATH)
+    pipeline, *_ = train_pipeline(DATA_PATH)
+    return pipeline
 
 
 @lru_cache(maxsize=1)
@@ -275,7 +280,11 @@ def health_check() -> dict[str, Any]:
     return {
         "status": "ok",
         "model_loaded": True,
-        "model_file": DEFAULT_MODEL_PATH.name,
+        "model_file": (
+            DEFAULT_MODEL_PATH.name
+            if DEFAULT_MODEL_PATH.exists()
+            else "in-memory-trained"
+        ),
         "currency": "INR",
     }
 
@@ -456,5 +465,6 @@ def predict(payload: PredictRequest) -> PredictResponse:
     )
 
 
-FRONTEND_DIR.mkdir(parents=True, exist_ok=True)
+if not FRONTEND_DIR.exists():
+    FRONTEND_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

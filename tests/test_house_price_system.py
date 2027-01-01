@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -442,6 +443,34 @@ class TestHousePricePredictionSystem(unittest.TestCase):
             with self.subTest(bad_payload=bad_payload):
                 err_res = client.post("/api/predict", json=bad_payload)
                 self.assertEqual(err_res.status_code, 400)
+
+    def test_root_entrypoint_and_in_memory_fallback(self) -> None:
+        from main import app as root_app
+        from src import api as api_module
+
+        self.assertIs(root_app, app)
+        root_client = TestClient(root_app)
+        self.assertEqual(root_client.get("/api/health").status_code, 200)
+
+        with patch.object(api_module, "DEFAULT_MODEL_PATH", PROJECT_ROOT / "models" / "missing.joblib"):
+            api_module.get_pipeline.cache_clear()
+            try:
+                fallback_pipeline = api_module.get_pipeline()
+                sample = pd.DataFrame(
+                    [
+                        {
+                            "area": 2000,
+                            "bedrooms": 3,
+                            "bathrooms": 2,
+                            "location_category": "Urban",
+                            "state": "Maharashtra",
+                            "pin_tier": "Prime Metro Core",
+                        }
+                    ]
+                )
+                self.assertGreater(float(fallback_pipeline.predict(sample)[0]), 10_000_000)
+            finally:
+                api_module.get_pipeline.cache_clear()
 
 
 if __name__ == "__main__":
